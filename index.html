@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#08080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VITAL">
+<meta name="description" content="VITAL — 你的智能运动伴侣">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>VITAL</title>
+<style>
+:root {
+  --bg: #08080f;
+  --surface: rgba(255,255,255,0.03);
+  --surface-hover: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.06);
+  --text: #f0f0f5;
+  --text-secondary: rgba(255,255,255,0.5);
+  --coral: #ff4d4d;
+  --coral-glow: rgba(255,77,77,0.25);
+  --cyan: #00e5ff;
+  --cyan-glow: rgba(0,229,255,0.2);
+  --amber: #ffab00;
+  --amber-glow: rgba(255,171,0,0.2);
+  --green: #69f0ae;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-body: 'Rajdhani', system-ui, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 12px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,77,77,0.08), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,229,255,0.05), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Header ── */
+header {
+  padding: 48px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  background: linear-gradient(135deg, var(--coral), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.icon-btn:active { background: var(--surface-hover); color: var(--text); }
+
+/* ── Main Content ── */
+main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 20px 20px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+main::-webkit-scrollbar { display: none; }
+
+.page { display: none; animation: fadeSlideIn 0.35s ease; }
+.page.active { display: block; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Stat Cards ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 20%; right: 20%; height: 2px;
+  border-radius: 1px;
+}
+.stat-card.steps::after { background: var(--coral); }
+.stat-card.calories::after { background: var(--amber); }
+.stat-card.minutes::after { background: var(--cyan); }
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.stat-card.steps .stat-value { color: var(--coral); }
+.stat-card.calories .stat-value { color: var(--amber); }
+.stat-card.minutes .stat-value { color: var(--cyan); }
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 6px;
+}
+
+.stat-unit { font-size: 12px; font-weight: 400; opacity: 0.7; }
+
+/* ── Progress Ring ── */
+.progress-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.ring-container {
+  position: relative;
+  flex-shrink: 0;
+}
+.ring-container svg { display: block; transform: rotate(-90deg); }
+.ring-bg {
+  fill: none;
+  stroke: rgba(255,255,255,0.06);
+  stroke-width: 6;
+}
+.ring-fg {
+  fill: none;
+  stroke: url(#ringGrad);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-percent {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.ring-sub {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+}
+
+.goal-info h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.goal-info p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.goal-bar {
+  margin-top: 10px;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.goal-bar-fill {
+  height: 100%;
+  background: var(--coral);
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* ── Quick Start ── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.quick-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.quick-btn:active {
+  transform: scale(0.96);
+  background: var(--surface-hover);
+}
+.quick-btn.run { border-color: rgba(255,77,77,0.3); }
+.quick-btn.walk { border-color: rgba(255,171,0,0.3); }
+.quick-btn.bike { border-color: rgba(0,229,255,0.3); }
+
+.quick-icon {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.quick-btn.run .quick-icon { background: var(--coral-glow); }
+.quick-btn.walk .quick-icon { background: var(--amber-glow); }
+.quick-btn.bike .quick-icon { background: var(--cyan-glow); }
+
+.quick-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Workout Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-sheet {
+  background: #111118;
+  border-radius: 28px 28px 0 0;
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 20px calc(20px + var(--safe-bottom));
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 36px; height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.workout-type-label {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  color: var(--text-secondary);
+}
+
+.timer-display {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.timer-time {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.timer-time.run-color { color: var(--coral); }
+.timer-time.walk-color { color: var(--amber); }
+.timer-time.bike-color { color: var(--cyan); }
+
+.timer-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 8px;
+}
+.timer-stat {
+  text-align: center;
+}
+.timer-stat-val {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+.timer-stat-lbl {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.timer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.timer-btn {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.timer-btn.play {
+  width: 72px; height: 72px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 26px;
+  box-shadow: 0 4px 24px var(--coral-glow);
+}
+.timer-btn.play.running {
+  background: rgba(255,255,255,0.1);
+  box-shadow: none;
+}
+.timer-btn.secondary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* ── Record List ── */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.filter-chip.active {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.2);
+  color: var(--text);
+}
+
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.record-icon {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.record-icon.run { background: var(--coral-glow); }
+.record-icon.walk { background: var(--amber-glow); }
+.record-icon.bike { background: var(--cyan-glow); }
+
+.record-info { flex: 1; min-width: 0; }
+.record-type {
+  font-size: 14px; font-weight: 600;
+}
+.record-date {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+.record-meta {
+  text-align: right;
+}
+.record-duration {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+.record-kcal {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.empty-text { font-size: 14px; }
+
+/* ── Stats ── */
+.chart-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.chart-container canvas { width: 100%; height: auto; }
+
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+.summary-card .label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.summary-card .value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+.summary-card .unit {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+/* ── Profile ── */
+.profile-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.profile-row + .profile-row { border-top: 1px solid var(--border); }
+.profile-row .left { font-size: 14px; }
+.profile-row .right {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px;
+}
+
+.goal-input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 6px 10px;
+  width: 80px;
+  text-align: center;
+  outline: none;
+}
+.goal-input:focus { border-color: var(--coral); }
+
+.install-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: linear-gradient(135deg, var(--coral), #ff6d6d);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all 0.2s;
+  letter-spacing: 0.04em;
+}
+.install-btn:active { opacity: 0.85; transform: scale(0.98); }
+.install-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Bottom Nav ── */
+nav {
+  display: flex;
+  background: rgba(12,12,20,0.95);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px var(--safe-bottom);
+  flex-shrink: 0;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  position: relative;
+}
+.nav-item.active { color: var(--text); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 30%; right: 30%; height: 2px;
+  background: var(--coral);
+  border-radius: 1px;
+}
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; letter-spacing: 0.04em; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a28;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 10px 20px;
+  font-size: 13px;
+  z-index: 200;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+  pointer-events: none;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">VITAL</div>
+  <div class="header-actions">
+    <button class="icon-btn" id="notifBtn" onclick="showToast('🔔 新功能即将上线')">🔔</button>
+  </div>
+</header>
+
+<main>
+  <!-- Home Page -->
+  <div class="page active" id="page-home">
+    <div class="stat-grid">
+      <div class="stat-card steps" onclick="showToast('今日步数: ' + state.today.steps.toLocaleString())">
+        <div class="stat-value" id="homeSteps">0</div>
+        <div class="stat-label">步数</div>
+      </div>
+      <div class="stat-card calories">
+        <div class="stat-value" id="homeKcal">0<span class="stat-unit"> kcal</span></div>
+        <div class="stat-label">卡路里</div>
+      </div>
+      <div class="stat-card minutes">
+        <div class="stat-value" id="homeMins">0<span class="stat-unit"> min</span></div>
+        <div class="stat-label">运动时长</div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="ring-container">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff4d4d"/>
+              <stop offset="100%" stop-color="#ff6d6d"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="45" cy="45" r="38"/>
+          <circle class="ring-fg" id="ringFg" cx="45" cy="45" r="38"
+            stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+        </svg>
+        <div class="ring-text">
+          <span class="ring-percent" id="ringPercent">0%</span>
+          <span class="ring-sub">目标</span>
+        </div>
+      </div>
+      <div class="goal-info">
+        <h3>每日目标</h3>
+        <p id="goalDesc">今日完成 0 / <span id="goalStepsLabel">8000</span> 步</p>
+        <div class="goal-bar">
+          <div class="goal-bar-fill" id="goalBar" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">快速开始</div>
+    <div class="quick-actions">
+      <button class="quick-btn run" onclick="startWorkout('run')">
+        <div class="quick-icon">🏃</div>
+        <span class="quick-label">跑步</span>
+      </button>
+      <button class="quick-btn walk" onclick="startWorkout('walk')">
+        <div class="quick-icon">🚶</div>
+        <span class="quick-label">步行</span>
+      </button>
+      <button class="quick-btn bike" onclick="startWorkout('bike')">
+        <div class="quick-icon">🚴</div>
+        <span class="quick-label">骑行</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Record Page -->
+  <div class="page" id="page-record">
+    <div class="section-title">运动记录</div>
+    <div class="filter-row" id="filterRow">
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">全部</button>
+      <button class="filter-chip" data-filter="run" onclick="setFilter('run', this)">🏃 跑步</button>
+      <button class="filter-chip" data-filter="walk" onclick="setFilter('walk', this)">🚶 步行</button>
+      <button class="filter-chip" data-filter="bike" onclick="setFilter('bike', this)">🚴 骑行</button>
+    </div>
+    <div id="recordList" class="record-list"></div>
+  </div>
+
+  <!-- Stats Page -->
+  <div class="page" id="page-stats">
+    <div class="section-title">本周统计</div>
+    <div class="chart-container">
+      <canvas id="weeklyChart"></canvas>
+    </div>
+    <div class="stats-summary">
+      <div class="summary-card">
+        <div class="label">总运动次数</div>
+        <div class="value" id="totalWorkouts" style="color:var(--coral)">0<span class="unit">次</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">总时长</div>
+        <div class="value" id="totalDuration" style="color:var(--cyan)">0<span class="unit">min</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">总消耗</div>
+        <div class="value" id="totalKcal" style="color:var(--amber)">0<span class="unit">kcal</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">日均步数</div>
+        <div class="value" id="avgSteps">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Page -->
+  <div class="page" id="page-profile">
+    <div class="section-title">我的</div>
+    <div class="profile-section">
+      <div class="profile-row">
+        <span class="left">每日步数目标</span>
+        <input type="number" class="goal-input" id="goalInput" value="8000" min="1000" max="100000" step="1000" onchange="updateGoal(this.value)">
+      </div>
+      <div class="profile-row">
+        <span class="left">体重</span>
+        <span class="right" id="weightDisplay">70 kg <span style="cursor:pointer;font-size:12px;" onclick="editWeight()">✎</span></span>
+      </div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-row" onclick="showToast('版本 1.0.0')">
+        <span class="left">关于 VITAL</span>
+        <span class="right">v1.0.0 ›</span>
+      </div>
+      <div class="profile-row" onclick="clearRecords()">
+        <span class="left">清除运动记录</span>
+        <span class="right" style="color:var(--coral)">重置 ›</span>
+      </div>
+    </div>
+    <button class="install-btn" id="installBtn" disabled onclick="installApp()">
+      添加到主屏幕
+    </button>
+  </div>
+</main>
+
+<nav>
+  <div class="nav-item active" data-page="home" onclick="switchPage('home', this)">
+    <span class="nav-icon">◈</span>
+    <span class="nav-label">首页</span>
+  </div>
+  <div class="nav-item" data-page="record" onclick="switchPage('record', this)">
+    <span class="nav-icon">☰</span>
+    <span class="nav-label">记录</span>
+  </div>
+  <div class="nav-item" data-page="stats" onclick="switchPage('stats', this)">
+    <span class="nav-icon">◫</span>
+    <span class="nav-label">统计</span>
+  </div>
+  <div class="nav-item" data-page="profile" onclick="switchPage('profile', this)">
+    <span class="nav-icon">◎</span>
+    <span class="nav-label">我的</span>
+  </div>
+</nav>
+
+<!-- Workout Modal -->
+<div class="modal-overlay" id="workoutModal" style="display:none;" onclick="if(event.target===this) pauseWorkout()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="workout-type-label" id="workoutTypeLabel">跑步</div>
+    <div class="timer-display">
+      <div class="timer-time" id="timerDisplay">00:00:00</div>
+      <div class="timer-stats">
+        <div class="timer-stat">
+          <div class="timer-stat-val" id="timerKcal">0</div>
+          <div class="timer-stat-lbl">KCAL</div>
+        </div>
+        <div class="timer-stat">
+          <div class="timer-stat-val" id="timerDist">0.00</div>
+          <div class="timer-stat-lbl">KM</div>
+        </div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn secondary" onclick="resetWorkout()">↺</button>
+      <button class="timer-btn play" id="timerPlayBtn" onclick="toggleTimer()">▶</button>
+      <button class="timer-btn secondary" onclick="finishWorkout()">✓</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── State ──
+const CIRCUMFERENCE = 2 * Math.PI * 38; // ~238.76
+
+const state = {
+  today: { steps: 0, kcal: 0, minutes: 0 },
+  goal: 8000,
+  weight: 70,
+  records: [],
+  activePage: 'home',
+  filter: 'all',
+  workout: {
+    active: false,
+    type: null,
+    running: false,
+    seconds: 0,
+    interval: null
+  }
+};
+
+// ── Calories per minute estimates ──
+const MET = { run: 9.8, walk: 3.8, bike: 7.0 };
+const SPEED_KMH = { run: 10, walk: 5, bike: 18 };
+
+function calcKcal(type, minutes) {
+  return Math.round(MET[type] * state.weight * (minutes / 60));
+}
+function calcDist(type, minutes) {
+  return (SPEED_KMH[type] * (minutes / 60));
+}
+function calcSteps(minutes, type) {
+  if (type === 'run') return Math.round(minutes * 150);
+  if (type === 'walk') return Math.round(minutes * 100);
+  return Math.round(minutes * 60);
+}
+
+// ── Load / Save ──
+function loadData() {
+  try {
+    const d = JSON.parse(localStorage.getItem('vital_data'));
+    if (d) {
+      state.records = d.records || [];
+      state.goal = d.goal || 8000;
+      state.weight = d.weight || 70;
+    }
+  } catch(e) {}
+  document.getElementById('goalInput').value = state.goal;
+  document.getElementById('weightDisplay').textContent = state.weight + ' kg ✎';
+}
+
+function saveData() {
+  localStorage.setItem('vital_data', JSON.stringify({
+    records: state.records,
+    goal: state.goal,
+    weight: state.weight
+  }));
+}
+
+function calcToday() {
+  const today = new Date().toDateString();
+  let steps = 0, kcal = 0, minutes = 0;
+  state.records.forEach(r => {
+    if (new Date(r.date).toDateString() === today) {
+      steps += r.steps || 0;
+      kcal += r.kcal || 0;
+      minutes += r.minutes || 0;
+    }
+  });
+  state.today = { steps, kcal, minutes };
+}
+
+// ── UI Updates ──
+function updateHome() {
+  calcToday();
+  document.getElementById('homeSteps').textContent = state.today.steps.toLocaleString();
+  document.getElementById('homeKcal').innerHTML = state.today.kcal + '<span class="stat-unit"> kcal</span>';
+  document.getElementById('homeMins').innerHTML = state.today.minutes + '<span class="stat-unit"> min</span>';
+
+  const pct = Math.min(100, Math.round((state.today.steps / state.goal) * 100));
+  document.getElementById('ringPercent').textContent = pct + '%';
+  document.getElementById('goalDesc').innerHTML = '今日完成 ' + state.today.steps.toLocaleString() + ' / <span id="goalStepsLabel">' + state.goal.toLocaleString() + '</span> 步';
+  document.getElementById('goalBar').style.width = pct + '%';
+
+  const offset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+  document.getElementById('ringFg').style.strokeDashoffset = offset;
+}
+
+function updateRecords() {
+  const list = document.getElementById('recordList');
+  let items = [...state.records].reverse();
+  if (state.filter !== 'all') {
+    items = items.filter(r => r.type === state.filter);
+  }
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🏁</div><div class="empty-text">还没有运动记录<br>开始你的第一次运动吧</div></div>';
+    return;
+  }
+  const typeNames = { run: '跑步', walk: '步行', bike: '骑行' };
+  const typeIcons = { run: '🏃', walk: '🚶', bike: '🚴' };
+  list.innerHTML = items.map(r => `
+    <div class="record-item">
+      <div class="record-icon ${r.type}">${typeIcons[r.type]}</div>
+      <div class="record-info">
+        <div class="record-type">${typeNames[r.type]}</div>
+        <div class="record-date">${new Date(r.date).toLocaleDateString('zh-CN', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <div class="record-meta">
+        <div class="record-duration">${formatTime(r.seconds)}</div>
+        <div class="record-kcal">${r.kcal} kcal · ${r.dist.toFixed(1)} km</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateStats() {
+  const canvas = document.getElementById('weeklyChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 200 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '200px';
+  ctx.scale(dpr, dpr);
+
+  const days = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    days.push(d.toDateString());
+  }
+
+  const dayLabels = days.map(d => {
+    const date = new Date(d);
+    return ['日','一','二','三','四','五','六'][date.getDay()];
+  });
+
+  const kcalByDay = days.map(day => {
+    let total = 0;
+    state.records.forEach(r => {
+      if (new Date(r.date).toDateString() === day) total += r.kcal || 0;
+    });
+    return total;
+  });
+
+  const maxKcal = Math.max(...kcalByDay, 100);
+  const w = rect.width;
+  const h = 200;
+  const pad = { top: 20, right: 16, bottom: 30, left: 40 };
+  const chartW = w - pad.left - pad.right;
+  const chartH = h - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.top + (chartH / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.font = '10px Rajdhani, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxKcal - (maxKcal / 3) * i), pad.left - 8, y + 4);
+  }
+
+  // Bars
+  const barWidth = Math.min(32, chartW / 7 - 10);
+  const gap = chartW / 7;
+
+  kcalByDay.forEach((kcal, i) => {
+    const barH = (kcal / maxKcal) * chartH;
+    const x = pad.left + gap * i + (gap - barWidth) / 2;
+    const y = pad.top + chartH - barH;
+
+    const gradient = ctx.createLinearGradient(x, y, x, pad.top + chartH);
+    if (i === 6) {
+      gradient.addColorStop(0, '#ff4d4d');
+      gradient.addColorStop(1, 'rgba(255,77,77,0.3)');
+    } else {
+      gradient.addColorStop(0, 'rgba(255,255,255,0.5)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0.08)');
+    }
+    ctx.fillStyle = gradient;
+
+    // Rounded top bar
+    const r = Math.min(4, barWidth / 2);
+    ctx.beginPath();
+    ctx.moveTo(x, pad.top + chartH);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.lineTo(x + barWidth - r, y);
+    ctx.quadraticCurveTo(x + barWidth, y, x + barWidth, y + r);
+    ctx.lineTo(x + barWidth, pad.top + chartH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Labels
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.font = '11px Rajdhani, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(dayLabels[i], x + barWidth / 2, h - 8);
+  });
+
+  // Summary
+  const totalWorkouts = state.records.length;
+  const totalSeconds = state.records.reduce((s, r) => s + (r.seconds || 0), 0);
+  const totalKcal = state.records.reduce((s, r) => s + (r.kcal || 0), 0);
+  const todaySteps = state.today.steps;
+
+  document.getElementById('totalWorkouts').innerHTML = totalWorkouts + '<span class="unit">次</span>';
+  document.getElementById('totalDuration').innerHTML = Math.round(totalSeconds / 60) + '<span class="unit">min</span>';
+  document.getElementById('totalKcal').innerHTML = totalKcal + '<span class="unit">kcal</span>';
+  document.getElementById('avgSteps').textContent = todaySteps;
+}
+
+// ── Page Navigation ──
+function switchPage(page, el) {
+  state.activePage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+
+  if (page === 'home') updateHome();
+  if (page === 'record') updateRecords();
+  if (page === 'stats') setTimeout(updateStats, 100);
+}
+
+function setFilter(f, el) {
+  state.filter = f;
+  document.querySelectorAll('#filterRow .filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  updateRecords();
+}
+
+// ── Workout Timer ──
+function startWorkout(type) {
+  const names = { run: '跑步', walk: '步行', bike: '骑行' };
+  state.workout = { active: true, type, running: false, seconds: 0, interval: null };
+  document.getElementById('workoutTypeLabel').textContent = names[type];
+  document.getElementById('timerDisplay').textContent = '00:00:00';
+  document.getElementById('timerDisplay').className = 'timer-time ' + type + '-color';
+  document.getElementById('timerKcal').textContent = '0';
+  document.getElementById('timerDist').textContent = '0.00';
+  document.getElementById('timerPlayBtn').innerHTML = '▶';
+  document.getElementById('timerPlayBtn').classList.remove('running');
+  document.getElementById('workoutModal').style.display = 'flex';
+}
+
+function toggleTimer() {
+  const w = state.workout;
+  if (!w.active) return;
+  w.running = !w.running;
+  const btn = document.getElementById('timerPlayBtn');
+
+  if (w.running) {
+    btn.innerHTML = '⏸';
+    btn.classList.add('running');
+    w.interval = setInterval(() => {
+      w.seconds++;
+      updateTimerDisplay();
+    }, 1000);
+  } else {
+    btn.innerHTML = '▶';
+    btn.classList.remove('running');
+    clearInterval(w.interval);
+  }
+}
+
+function updateTimerDisplay() {
+  const w = state.workout;
+  const mins = w.seconds / 60;
+  document.getElementById('timerDisplay').textContent = formatTime(w.seconds);
+  document.getElementById('timerKcal').textContent = calcKcal(w.type, mins);
+  document.getElementById('timerDist').textContent = calcDist(w.type, mins).toFixed(2);
+}
+
+function pauseWorkout() {
+  const w = state.workout;
+  if (w.running) toggleTimer();
+}
+
+function resetWorkout() {
+  const w = state.workout;
+  clearInterval(w.interval);
+  w.seconds = 0;
+  w.running = false;
+  document.getElementById('timerDisplay').textContent = '00:00:00';
+  document.getElementById('timerKcal').textContent = '0';
+  document.getElementById('timerDist').textContent = '0.00';
+  document.getElementById('timerPlayBtn').innerHTML = '▶';
+  document.getElementById('timerPlayBtn').classList.remove('running');
+}
+
+function finishWorkout() {
+  const w = state.workout;
+  clearInterval(w.interval);
+  if (w.seconds < 10) {
+    document.getElementById('workoutModal').style.display = 'none';
+    w.active = false;
+    showToast('运动时间太短，未记录');
+    return;
+  }
+  const mins = w.seconds / 60;
+  state.records.push({
+    type: w.type,
+    date: new Date().toISOString(),
+    seconds: w.seconds,
+    kcal: calcKcal(w.type, mins),
+    dist: calcDist(w.type, mins),
+    steps: calcSteps(mins, w.type)
+  });
+  saveData();
+  document.getElementById('workoutModal').style.display = 'none';
+  w.active = false;
+  w.running = false;
+  updateHome();
+  updateRecords();
+  updateStats();
+  showToast('运动已记录 ✓');
+}
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+}
+
+// ── Goal & Weight ──
+function updateGoal(val) {
+  state.goal = Math.max(1000, parseInt(val) || 8000);
+  document.getElementById('goalInput').value = state.goal;
+  saveData();
+  updateHome();
+  showToast('目标已更新: ' + state.goal.toLocaleString() + ' 步/天');
+}
+
+function editWeight() {
+  const w = prompt('输入体重 (kg):', state.weight);
+  if (w && !isNaN(w) && w > 20 && w < 300) {
+    state.weight = parseInt(w);
+    saveData();
+    document.getElementById('weightDisplay').textContent = state.weight + ' kg ✎';
+    showToast('体重已更新: ' + state.weight + ' kg');
+  }
+}
+
+// ── Clear Records ──
+function clearRecords() {
+  if (confirm('确定要清除所有运动记录吗？此操作不可撤销。')) {
+    state.records = [];
+    saveData();
+    updateHome();
+    updateRecords();
+    updateStats();
+    showToast('记录已清除');
+  }
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ── PWA Install ──
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').disabled = false;
+});
+
+function installApp() {
+  if (!deferredPrompt) {
+    showToast('请通过浏览器菜单安装');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r => {
+    if (r.outcome === 'accepted') {
+      document.getElementById('installBtn').disabled = true;
+      showToast('安装成功!');
+    }
+    deferredPrompt = null;
+  });
+}
+
+// ── Init ──
+function init() {
+  loadData();
+  updateHome();
+  updateRecords();
+  updateStats();
+
+  // Simulate step accumulation for demo
+  setInterval(() => {
+    const now = new Date();
+    // Only accumulate during daytime hours (6-22)
+    if (now.getHours() >= 6 && now.getHours() <= 22) {
+      const today = now.toDateString();
+      // Create tiny background step accumulation
+      const existing = state.records.filter(r =>
+        new Date(r.date).toDateString() === today && r.type === '_bg'
+      );
+      let bgSteps = existing.reduce((s, r) => s + r.steps, 0);
+      if (bgSteps < 8000 && Math.random() < 0.4) {
+        bgSteps += Math.floor(Math.random() * 15) + 3;
+        // Merge or create background step record
+        const bgIdx = state.records.findIndex(r =>
+          new Date(r.date).toDateString() === today && r.type === '_bg'
+        );
+        if (bgIdx >= 0) {
+          state.records[bgIdx].steps = bgSteps;
+        } else {
+          state.records.push({
+            type: '_bg', date: new Date().toISOString(), seconds: 0,
+            kcal: Math.round(bgSteps * 0.04), dist: bgSteps * 0.0007,
+            steps: bgSteps
+          });
+        }
+        saveData();
+        updateHome();
+      }
+    }
+  }, 5000);
+
+  // Update display every 30s
+  setInterval(() => {
+    updateHome();
+    updateRecords();
+  }, 30000);
+}
+
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
